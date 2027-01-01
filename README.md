@@ -3,18 +3,38 @@ An end-to-end Databricks SQL Medallion Architecture project modeling 46 months (
 
 ⚠️ Synthetic showcase dataset (50,900 raw rows). Built for portfolio demonstration, not real clinical use.
 
-🏗️ Architecture Diagram
+# Hospital Admissions & Clinical Economics Lakehouse Pipeline
+
+An end-to-end **Databricks Medallion Architecture** data engineering and analytics project that ingests a raw, messy hospital admissions Excel workbook (**50,900 rows across 26 string columns**) into Unity Catalog, cleanses and deduplicates it into a typed Silver layer (**49,807 verified records**), builds **6 Gold clinical and financial marts**, and powers an **AI/BI Executive Dashboard** and **Databricks Genie Space**.
+
+---
+
+## Business Scope & Data Quality Transformation
+
+* **Raw Excel Ingestion (`50,900 rows · 26 columns`):** Captures raw spreadsheet records into `workspace.bronze.raw_messy_excel` with all fields preserved as `STRING` to prevent ingestion failures from malformed dates, currency symbols, whitespace, or inconsistent casing.
+* **Silver Cleansing & Deduplication (`49,807 clean rows`):** Standardizes clinical categories, parses mixed date formats, resolves nulls and negative billing anomalies, and removes **1,093 duplicate records** using window-function deduplication (`ROW_NUMBER()`).
+* **6 Curated Gold Analytics Marts:** Aggregates hospital performance across monthly department trends, department scorecards, physician productivity, diagnosis economics, payer mix shifts, and patient value cohorts.
+* **Governed Semantic Layer & AI:** Centralizes KPI definitions in a **Unity Catalog Metric View** (`hospital_kpi_metrics`) connected to both an **AI/BI Dashboard** and a self-service **Databricks Genie Space**.
+
+---
+
+## Architecture Diagram
+
+```mermaid
 flowchart LR
-    XLS["📄 STK_hospital_data.xlsx<br/>(Unity Catalog Volume)"]
+    subgraph Source ["0. Landing Zone"]
+        direction TB
+        XLS[("Messy Hospital Excel<br/>(.xlsx in UC Volume)")]
+    end
 
     subgraph Bronze ["1. Bronze Layer (workspace.bronze)"]
         direction TB
-        B1[("raw_messy_excel<br/><i>50,900 rows · 26 string columns</i>")]
+        B1[("raw_messy_excel<br/>50,900 rows · 26 string cols")]
     end
 
     subgraph Silver ["2. Silver Layer (workspace.silver)"]
         direction TB
-        S1[("hospital_admissions_clean<br/><i>49,807 rows · typed & deduped</i>")]
+        S1[("hospital_admissions_clean<br/>49,807 rows · typed & deduped")]
     end
 
     subgraph Gold ["3. Gold Layer (workspace.gold)"]
@@ -47,13 +67,41 @@ flowchart LR
     S1 --> G6
 
     S1 --> M1
+    G1 --> C1
     G2 --> C1
-    G1 --> C2
-    G2 --> C2
-    G3 --> C2
-    G4 --> C2
-    G5 --> C2
-    G6 --> C2
+    Gold --> C2
+```
+
+---
+
+## Repository Structure
+
+| File | Layer | Description |
+| :--- | :--- | :--- |
+| `01_bronze_excel_ingestion.sql` | **Bronze** | Ingests the raw 50,900-row, 26-column Excel file from a Unity Catalog Volume into `workspace.bronze.raw_messy_excel` with lineage metadata. |
+| `02_silver_hospital_cleaning.sql` | **Silver** | Cleanses text casing, standardizes dates and numeric billing fields, and deduplicates records down to 49,807 clean rows in `hospital_admissions_clean`. |
+| `03_gold_hospital_marts.sql` | **Gold** | Builds 6 aggregated analytical tables covering departments, physicians, diagnoses, monthly payer mix, and patient value cohorts. |
+| `04_hospital_semantic_metrics.sql` | **Semantic / BI** | Defines the governed Unity Catalog Metric View (`hospital_kpi_metrics`) powering the AI/BI Dashboard and Databricks Genie space. |
+
+---
+
+## AI/BI Dashboard & Databricks Genie
+
+### Executive AI/BI Dashboard
+* **Hospital KPI Counters:** Total Admissions (`49,807`), Total Billed Charges, Net Collections, Average Length of Stay (LOS), and Readmission/Outcome Rates.
+* **Monthly Department & Payer Trends:** Tracks admission volume and payer mix shifts (`gold_monthly_dept_trends` & `gold_payer_monthly_mix`).
+* **Department & Physician Scatter Analysis:** Evaluates clinical efficiency and revenue performance across departments and attending physicians.
+
+![Hospital Admissions AI/BI Dashboard](assets/hospital_dashboard.png)
+
+### Self-Service Analytics with Databricks Genie
+Connected to `hospital_kpi_metrics` and all 6 Gold marts to answer natural-language clinical and operational questions such as:
+* *"Which hospital departments have the highest total admissions and average billing per patient?"*
+* *"Compare monthly admission trends and payer mix across our top 5 diagnosis categories."*
+* *"Which physicians lead in patient volume and clinical efficiency?"*
+
+![Hospital Admissions Genie Space](assets/hospital_genie.png)
+
 Revenue reconciles to the cent ($8,480,463,466.99) across silver, gold, and the semantic layer.
 
 🏥 Business Scope & Clinical Coverage
