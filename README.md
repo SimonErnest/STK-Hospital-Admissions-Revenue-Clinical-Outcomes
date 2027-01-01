@@ -65,7 +65,8 @@ flowchart LR
 * **46-Month Longitudinal Coverage:** 49,807 clean admission records (from 50,900 raw rows) spanning `2022-01` through `2025-10`, covering demographics, diagnoses, vitals, billing, and clinical outcomes.
 * **12 Departments & 57 Physicians:** Clinical operations standardized from a deliberately messy source — 42 department spellings → 12, 114 physician name variants → 57, 16 insurer aliases → 8 payers, and 13 ICD-10 diagnosis codes.
 * **Clinical Outcomes Tracking:** Tracks `readmitted_30d` flags and discharge dispositions to surface a **19.66%** 30-day readmission rate, a **2.85%** mortality rate, and a **5.01-day** average length of stay across **38,303 unique patients**.
-* **Billing & Charges:** Governs `total_charges_usd` to the cent — **$8,480,463,466.99** across all encounters at a **$174,610.10** average per admission, reconciled exactly across silver, gold, and the semantic layer.
+* **Billing & Charges:** Governs `total_charges_usd` to the cent — **$356,325,810.99** in cleaned revenue across all encounters (average **$7,359** per admission, median **$4,878**), reconciled exactly across silver, gold, and the semantic layer.
+* **Outlier Flagging:** 155 raw bills ≥ $1M (max **$98.85M**) arrive in the bronze source and carry 95.8% of the raw $8.48B total. They are flagged (`is_outlier_charge`) in silver and excluded from every revenue aggregate in gold and the metric view; clinical KPIs are charge-independent and unaffected.
 
 ## Repository Structure
 
@@ -73,7 +74,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | `01_bronze_ingest.sql` | **Bronze** | Lands the raw Excel from a Unity Catalog Volume with `read_files(format => 'excel')`; Delta column mapping keeps headers containing spaces, `$`, and parentheses as legal column names; appends `_source_file` / `_ingested_at` lineage metadata. 50,900 raw rows. |
 | `02_silver_cleanse.sql` | **Silver** | Types and standardizes every column: 42 department spellings → 12, 14 sex codes → 3, 16 insurer aliases → 8, 114 physician variants → 57, 10 readmission variants → boolean, currency strings → `DECIMAL(12,2)`, and 7 date formats parsed with a `coalesce(try_to_date)` chain (18,145 unparsed dates → 0). Removes 893 exact duplicates and 200 null-PatientID rows → 49,807 clean encounters. |
-| `03_gold_marts.sql` | **Gold** | Builds six purpose-built marts: monthly department trends (552 rows), department scorecard (12), physician scorecard (684), diagnosis analysis (13), payer monthly mix (368), and patient value cohorts (38,303) — all reconciling exactly to silver revenue. |
+| `03_gold_marts.sql` | **Gold** | Builds six purpose-built marts: monthly department trends (552 rows), department scorecard (12), physician scorecard (684), diagnosis analysis (13), payer monthly mix (368), and patient value cohorts (38,303) — revenue aggregates exclude flagged outlier mega-bills and reconcile to the cleaned $356,325,810.99. |
 | `04_semantic_metric_view.sql` | **Semantic / BI** | Defines the governed Unity Catalog Metric View `hospital_kpi_metrics` (11 dimensions, 10 formatted measures) powering the AI/BI Dashboard and Genie space. |
 | `05_dashboard_STK_Hospital_Admissions_Revenue.lvdash.json` | **BI** | The complete 14-widget executive dashboard definition — import via the Databricks dashboard UI or Declarative Automation Bundles. |
 | `assets/` | Media | Dashboard and Genie screenshots. |
@@ -84,10 +85,10 @@ flowchart LR
 ## AI/BI Dashboard & Databricks Genie
 
 ### Executive AI/BI Dashboard
-* **KPI Counters:** Total Admissions (49,807), Unique Patients (38,303), Total Charges ($8.5B), 30-Day Readmission Rate (19.66%), Mortality Rate (2.85%), Avg Length of Stay (5.01 days), Avg Patient Satisfaction (3.76/5), and Avg Charge per Admission ($174.6K).
+* **KPI Counters:** Total Admissions (49,807), Unique Patients (38,303), Total Charges ($356.3M), 30-Day Readmission Rate (19.66%), Mortality Rate (2.85%), Avg Length of Stay (5.01 days), Avg Patient Satisfaction (3.76/5), and Avg Charge per Admission ($7,359 — outlier mega-bills are flagged and excluded; median charge is $4.9K).
 * **46-Month Admissions Trend:** Monthly admissions segmented across all 12 departments from `2022-01` through `2025-10`.
-* **Payer Mix & Age-Band Breakdowns:** Revenue across 8 insurance payers — including ~$797M of honestly-surfaced unknown-payer charges — and admissions by age band.
-* **Department Outcomes Scatter & Scorecard:** Avg Charge vs. Avg Length of Stay colored by department and sized by revenue, plus a ranked scorecard where Emergency leads at **$1,573,743,037.46** across 9,963 admissions (20.12% readmission, 2.79% mortality).
+* **Payer Mix & Age-Band Breakdowns:** Revenue across 8 insurance payers — including an honestly-surfaced $29.3M unknown-payer bar (3,854 admissions) from messy source nulls — and admissions by age band.
+* **Department Outcomes Scatter & Scorecard:** Avg Charge vs. Avg Length of Stay colored by department and sized by revenue, plus a ranked scorecard where Emergency leads at **$69.9M** across 9,963 admissions (20.12% readmission, 2.79% mortality); the raw source's $1.57B Emergency figure was outlier-driven and is now excluded.
 
 ![STK Hospital AI/BI Dashboard](assets/dashboard_executive_overview.png)
 
