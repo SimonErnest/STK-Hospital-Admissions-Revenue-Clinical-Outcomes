@@ -90,7 +90,12 @@ flowchart LR
 * **Payer Mix & Age-Band Breakdowns:** Revenue across 8 insurance payers — including an honestly-surfaced $29.3M unknown-payer bar (3,854 admissions) from messy source nulls — and admissions by age band.
 * **Department Outcomes Scatter & Scorecard:** Avg Charge vs. Avg Length of Stay colored by department and sized by revenue, plus a ranked scorecard where Emergency leads at **$69.9M** across 9,963 admissions (20.12% readmission, 2.79% mortality); the raw source's $1.57B Emergency figure was outlier-driven and is now excluded.
 
-![STK Hospital AI/BI Dashboard](assets/dashboard_executive_overview.png)
+<img width="1409" height="738" alt="P071" src="https://github.com/user-attachments/assets/37c555c5-0885-4198-b42b-dedf8b6d4a7c" />
+<img width="1434" height="489" alt="P072" src="https://github.com/user-attachments/assets/fc5e3be8-bd08-4706-951c-5261e157a3db" />
+<img width="1413" height="389" alt="P073" src="https://github.com/user-attachments/assets/85bfec91-5fc4-4337-8469-c1927341eddb" />
+<img width="1413" height="401" alt="P074" src="https://github.com/user-attachments/assets/04764e35-9501-4764-a3a4-9f0745b8d704" />
+<img width="1434" height="449" alt="P075" src="https://github.com/user-attachments/assets/9c15b547-af45-4582-bd79-bccd382602db" />
+
 
 ### Self-Service Analytics with Databricks Genie
 Connected to `hospital_kpi_metrics` and all six gold marts to answer natural-language questions such as:
@@ -98,5 +103,9 @@ Connected to `hospital_kpi_metrics` and all six gold marts to answer natural-lan
 * *"Which department has the highest 30-day readmission rate, and which payers does it bill?"*
 * *"List the top 10 diagnoses by total charges and average length of stay."*
 
-![STK Hospital Genie Space](assets/stk_hospital_genie.png)
+<img width="679" height="797" alt="GP071" src="https://github.com/user-attachments/assets/0432f9a3-9a2c-4a70-b183-0b28eca27245" />
+<img width="636" height="826" alt="GP072" src="https://github.com/user-attachments/assets/acba8745-54eb-4f6b-9986-262f30d67168" />
+<img width="782" height="774" alt="GP073" src="https://github.com/user-attachments/assets/089a7f7a-08c1-4ed2-adfd-0617b2619fcb" />
+<img width="908" height="628" alt="GP074" src="https://github.com/user-attachments/assets/6f1c8881-51cc-411f-b3cd-569be2f6f2aa" />
+
 
